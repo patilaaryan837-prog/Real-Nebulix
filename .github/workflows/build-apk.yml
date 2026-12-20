@@ -20,7 +20,13 @@ jobs:
           gradle-version: 8.9
       - name: Build debug APK
         working-directory: nebulix
-        run: gradle assembleDebug --no-daemon --stacktrace
+        run: |
+          set -o pipefail
+          gradle assembleDebug --no-daemon --console=plain 2>&1 | tee build.log
+      - name: Show only the errors
+        if: failure()
+        working-directory: nebulix
+        run: grep -n -E "^e: |error:|What went wrong|Execution failed|Could not" -A4 build.log | head -120
       - uses: actions/upload-artifact@v4
         with:
           name: nebulix-apk
